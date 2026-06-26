@@ -1,0 +1,203 @@
+/* =====================================================================
+   styles.css — registro acadêmico / whitepaper
+   Tipografia serifada para o texto, sans para a interface.
+   ===================================================================== */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --paper:  #f6f4ee;   /* fundo papel */
+  --card:   #ffffff;
+  --ink:    #1b2330;   /* tinta */
+  --ink-2:  #3c4655;
+  --muted:  #6b7585;
+  --rule:   #d8d3c7;   /* linhas/réguas */
+  --accent: #1f4e79;   /* azul acadêmico */
+  --accent-soft: #e7eef5;
+  --stage:  #0b1018;   /* fundo da figura (escuro) */
+  --serif:  'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --sans:   'Inter', system-ui, sans-serif;
+  --mono:   'JetBrains Mono', Consolas, monospace;
+}
+html, body { height: 100%; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  overflow: hidden;
+}
+
+/* ---- cabeçalho / masthead ---- */
+.masthead {
+  padding: 20px 40px 16px;
+  border-bottom: 2px solid var(--ink);
+  background: var(--paper);
+}
+.kicker {
+  font-family: var(--sans);
+  font-size: 11.5px; font-weight: 600; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--accent); margin-bottom: 8px;
+}
+.masthead h1 {
+  font-size: 30px; font-weight: 700; letter-spacing: -.01em; line-height: 1.1;
+}
+.subtitle {
+  font-size: 16px; font-style: italic; color: var(--ink-2); margin-top: 5px;
+}
+.byline {
+  font-family: var(--sans); font-size: 12px; color: var(--muted);
+  margin-top: 10px; display: flex; gap: 10px; flex-wrap: wrap;
+}
+.byline .sep { opacity: .5; }
+
+/* ---- layout ---- */
+.layout {
+  display: grid; grid-template-columns: 1fr 440px;
+  height: calc(100% - 112px);
+}
+
+/* ---- figura ---- */
+.figure {
+  display: flex; flex-direction: column;
+  padding: 18px 22px; border-right: 1px solid var(--rule); min-width: 0;
+}
+.figure-toolbar {
+  display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;
+}
+.fig-tag {
+  font-family: var(--sans); font-size: 12px; font-weight: 600;
+  letter-spacing: .04em; color: var(--muted);
+}
+.tabs { display: flex; gap: 0; border: 1px solid var(--rule); border-radius: 7px; overflow: hidden; }
+.tab {
+  font-family: var(--sans); font-size: 13px; padding: 7px 15px;
+  background: var(--card); color: var(--ink-2); border: none; cursor: pointer;
+  border-right: 1px solid var(--rule);
+}
+.tab:last-child { border-right: none; }
+.tab:hover { background: var(--accent-soft); }
+.tab.on { background: var(--accent); color: #fff; font-weight: 600; }
+
+.stage {
+  position: relative; flex: 1; min-height: 0;
+  background: var(--stage);
+  border: 1px solid var(--rule); border-radius: 8px; overflow: hidden;
+}
+.view { position: absolute; inset: 0; }
+.view.hidden { display: none; }
+#view-2d { background: #0a0f1c; }
+
+.caption {
+  font-size: 13.5px; color: var(--ink-2); line-height: 1.5;
+  margin-top: 12px; padding-left: 2px; max-width: 760px;
+}
+.caption b { color: var(--ink); }
+
+/* ---- rótulos do globo 3D (sóbrios) ---- */
+.label-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.city-label {
+  position: absolute; top: 0; left: 0;
+  font-family: var(--sans); font-size: 11px; font-weight: 500;
+  color: #f3f0e8; white-space: nowrap;
+  padding: 1px 5px; border-radius: 4px;
+  background: rgba(12,18,28,.62);
+  text-shadow: 0 1px 2px #000; transition: opacity .2s;
+}
+.city-label.start { color: #f4d58a; font-weight: 600; }
+
+/* ---- leitura de dados (estilo tabela técnica) ---- */
+.readout {
+  position: absolute; top: 14px; left: 14px; z-index: 5;
+  width: 250px; padding: 12px 14px;
+  background: rgba(247,245,239,.95); color: var(--ink);
+  border: 1px solid var(--rule); border-radius: 8px;
+  box-shadow: 0 6px 20px rgba(0,0,0,.25);
+  font-family: var(--sans);
+}
+.ro-row.primary { border-bottom: 1px solid var(--rule); padding-bottom: 8px; margin-bottom: 8px; }
+.ro-label {
+  display: block; font-size: 10px; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--muted);
+}
+.ro-value { font-size: 26px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+.ro-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+.ro-sub { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ro-line { display: flex; justify-content: space-between; align-items: baseline; padding: 2px 0; }
+.ro-line .ro-sub { font-size: 12.5px; font-weight: 500; color: var(--ink-2); }
+.legend { display: flex; flex-direction: column; gap: 3px; margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--rule); font-size: 11px; color: var(--ink-2); }
+.legend i { display: inline-block; width: 16px; height: 3px; border-radius: 2px; margin-right: 7px; vertical-align: middle; }
+
+/* ---- artigo / paper ---- */
+.paper { background: var(--card); overflow-y: auto; padding: 22px 28px 60px; }
+.paper section { margin-bottom: 22px; }
+.paper h2 {
+  font-family: var(--sans); font-size: 13px; font-weight: 700;
+  letter-spacing: .04em; color: var(--accent);
+  padding-bottom: 5px; margin-bottom: 9px; border-bottom: 1px solid var(--rule);
+}
+.paper p { font-size: 15px; line-height: 1.62; color: var(--ink); margin-bottom: 9px; }
+.abstract {
+  background: var(--accent-soft); border-left: 3px solid var(--accent);
+  padding: 14px 16px; border-radius: 0 6px 6px 0;
+}
+.abstract h2 { border: none; color: var(--accent); margin-bottom: 6px; }
+.abstract p { font-size: 14.5px; margin: 0; }
+
+/* fórmulas MathJax centralizadas */
+mjx-container[display="true"] { margin: 10px 0 !important; }
+
+.code {
+  font-family: var(--mono); font-size: 12.5px; line-height: 1.5;
+  background: #f0eee7; border: 1px solid var(--rule); border-left: 3px solid var(--accent);
+  border-radius: 0 6px 6px 0; padding: 11px 14px; margin-top: 8px;
+  white-space: pre; overflow-x: auto; color: #25303f;
+}
+
+/* ---- controles ---- */
+.controls {
+  display: flex; flex-direction: column; gap: 8px;
+  padding-bottom: 18px; margin-bottom: 8px; border-bottom: 1px solid var(--rule);
+}
+.btn {
+  font-family: var(--sans); font-size: 13.5px; font-weight: 600;
+  padding: 10px 14px; border-radius: 7px; border: 1px solid var(--rule);
+  background: var(--card); color: var(--ink); cursor: pointer; text-align: left; transition: .15s;
+}
+.btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+.btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn.primary:hover { background: #173a5c; }
+.btn.ghost { background: transparent; color: var(--muted); }
+.speed { font-family: var(--sans); font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 5px; margin-top: 3px; }
+.speed input { accent-color: var(--accent); }
+
+/* ---- registro de execução ---- */
+.log {
+  font-family: var(--mono); font-size: 12px; line-height: 1.55;
+  background: #fbfaf7; border: 1px solid var(--rule); border-radius: 6px;
+  padding: 10px 12px; height: 168px; overflow-y: auto; color: var(--ink-2);
+}
+.log-line { padding: 2px 0; border-bottom: 1px dotted var(--rule); }
+.log-line b { color: var(--ink); }
+.log-line.amber { color: #a8741f; }
+.log-line.green { color: #1f7a52; }
+.log-line.muted { color: var(--muted); }
+
+/* ---- referências ---- */
+.refs ol { margin: 0; padding-left: 20px; }
+.refs li { font-size: 13px; line-height: 1.5; color: var(--ink-2); margin-bottom: 6px; }
+
+/* ---- Leaflet tooltip ---- */
+.map-tip {
+  background: rgba(247,245,239,.92); border: 1px solid var(--rule);
+  color: var(--ink); font-family: var(--sans); font-size: 11px; font-weight: 600;
+  box-shadow: none;
+}
+.map-tip::before { display: none; }
+
+/* ---- scrollbars ---- */
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-thumb { background: #cfc9bb; border-radius: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+
+@media (max-width: 980px) {
+  .layout { grid-template-columns: 1fr; grid-template-rows: 52% 48%; }
+  .figure { border-right: none; border-bottom: 1px solid var(--rule); }
+}

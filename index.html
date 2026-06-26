@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>O Problema do Caixeiro Viajante — Heurística e Solução Exata</title>
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="kicker">Otimização Combinatória · Material de estudo</div>
+    <h1>O Problema do Caixeiro Viajante</h1>
+    <p class="subtitle">Da heurística construtiva à solução exata: uma comparação geométrica sobre 15 capitais brasileiras</p>
+    <div class="byline">
+      <span><b>Paulo Marcelo</b></span>
+      <span class="sep">—</span>
+      <span>26 de junho de 2026</span>
+      <span class="sep">—</span>
+      <span>distância geodésica · 2-opt · programação dinâmica de Held–Karp</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Figura interativa -->
+    <section class="figure">
+      <div class="figure-toolbar">
+        <div class="fig-tag">Figura 1 — Visualização interativa</div>
+        <div class="tabs">
+          <button id="tab-3d" class="tab on">Globo (3D)</button>
+          <button id="tab-2d" class="tab">Mapa (2D)</button>
+        </div>
+      </div>
+
+      <div class="stage">
+        <div id="view-3d" class="view"></div>
+        <div id="view-2d" class="view hidden"></div>
+
+        <!-- leitura de dados -->
+        <div class="readout">
+          <div class="ro-row primary">
+            <span class="ro-label">Comprimento do tour</span>
+            <span id="m-len" class="ro-value">—</span>
+          </div>
+          <div class="ro-grid">
+            <div><span class="ro-label">Referência inicial</span><span id="m-base" class="ro-sub">—</span></div>
+            <div><span class="ro-label">Redução</span><span id="m-gap" class="ro-sub">—</span></div>
+          </div>
+          <div class="ro-line"><span class="ro-label">Fase</span><span id="m-phase" class="ro-sub">aguardando</span></div>
+          <div class="ro-line"><span class="ro-label">Operação</span><span id="m-swap" class="ro-sub">—</span></div>
+          <div class="legend">
+            <span><i style="background:#c08a2d"></i>Vizinho mais próximo</span>
+            <span><i style="background:#2f9e6f"></i>Após 2-opt</span>
+            <span><i style="background:#3f7fbf"></i>Ótimo exato</span>
+          </div>
+        </div>
+      </div>
+      <p class="caption">
+        <b>Figura 1.</b> Tour sobre as capitais, projetado como arcos de grande círculo.
+        Arraste para rotacionar (3D) ou navegue no mapa (2D). As cores distinguem a
+        rota construtiva, o resultado do refinamento 2-opt e o ótimo global.
+      </p>
+    </section>
+
+    <!-- Texto / artigo -->
+    <aside class="paper">
+      <div class="controls">
+        <button id="btn-heuristic" class="btn primary">Executar heurística (NN + 2-opt)</button>
+        <button id="btn-exact" class="btn">Solução exata (Held–Karp)</button>
+        <button id="btn-reset" class="btn ghost">Reiniciar</button>
+        <label class="speed">Ritmo da animação
+          <input id="speed" type="range" min="120" max="1200" value="500" step="20" />
+        </label>
+      </div>
+
+      <section class="abstract">
+        <h2>Resumo</h2>
+        <p>O Problema do Caixeiro Viajante (<i>Travelling Salesman Problem</i>, TSP)
+        pede o circuito de menor comprimento que visita um conjunto de cidades
+        exatamente uma vez e retorna à origem. É um dos problemas
+        \(\mathcal{NP}\)-difíceis mais estudados. Aqui contrastamos uma
+        <b>heurística</b> (vizinho mais próximo seguido de refinamento 2-opt) com a
+        <b>solução exata</b> por programação dinâmica de Held–Karp, medindo o
+        respectivo <i>gap</i> de optimalidade sobre uma instância geográfica real.</p>
+      </section>
+
+      <section>
+        <h2>1 · Formulação</h2>
+        <p>Seja \(G=(V,E)\) um grafo completo com \(n=|V|\) vértices e custos
+        \(c_{ij}\ge 0\) simétricos (\(c_{ij}=c_{ji}\)). Procura-se a permutação
+        cíclica \(\pi\) que minimiza</p>
+        \[ L(\pi)=\sum_{k=1}^{n} c_{\pi(k)\,\pi(k+1)}, \qquad \pi(n+1)\equiv\pi(1). \]
+        <p>O espaço de soluções tem \((n-1)!/2\) tours distintos. Para \(n=15\),
+        isso equivale a \(\approx 4{,}35\times 10^{10}\) circuitos — enumeração
+        completa é impraticável.</p>
+      </section>
+
+      <section>
+        <h2>2 · Modelo de custo (distância geodésica)</h2>
+        <p>Como as cidades estão sobre uma esfera, o custo \(c_{ij}\) é a
+        <b>distância de grande círculo</b>, e não a distância euclidiana do mapa
+        plano. Pela fórmula de Haversine, com \(\varphi\) latitude e \(\lambda\)
+        longitude:</p>
+        \[ c_{ij}=2R\,\arcsin\!\sqrt{\sin^2\!\tfrac{\Delta\varphi}{2}
+           +\cos\varphi_i\cos\varphi_j\,\sin^2\!\tfrac{\Delta\lambda}{2}},
+           \quad R=6371\text{ km}. \]
+        <p>É por isso que os trajetos aparecem curvos em ambas as projeções: a
+        curva é a verdadeira geodésica.</p>
+      </section>
+
+      <section>
+        <h2>3 · Complexidade</h2>
+        <p>O TSP de decisão é \(\mathcal{NP}\)-completo (Karp, 1972); a versão de
+        otimização é \(\mathcal{NP}\)-difícil. Não se conhece algoritmo de tempo
+        polinomial. Daí a divisão prática entre <i>métodos exatos</i> (ótimo
+        garantido, custo exponencial) e <i>heurísticas</i> (rápidas, sem garantia
+        de optimalidade).</p>
+      </section>
+
+      <section>
+        <h2>4 · Abordagem heurística</h2>
+        <p><b>4.1 Construção — Vizinho Mais Próximo.</b> Partindo de um vértice,
+        avança sempre ao vizinho não visitado mais próximo. Custo \(O(n^2)\);
+        soluções tipicamente 20–25% acima do ótimo (Croes, 1958).</p>
+        <p><b>4.2 Refinamento — 2-opt.</b> Dado um tour, remove duas arestas
+        \((a,b)\) e \((c,d)\) e reconecta invertendo o trecho intermediário. A troca
+        é aceita quando reduz o comprimento, isto é, quando</p>
+        \[ c_{ac}+c_{bd} \;<\; c_{ab}+c_{cd}. \]
+        <p>Repete-se até nenhum par melhorar — um <b>ótimo local</b>. Geometricamente,
+        cada troca desfaz um cruzamento da rota.</p>
+        <pre class="code">algoritmo 2-opt(tour T):
+  repita
+    melhorou ← falso
+    para todo par de arestas (a,b),(c,d) em T:
+      se c[a][c] + c[b][d] < c[a][b] + c[c][d]:
+        inverter o segmento entre b e c
+        melhorou ← verdadeiro
+  até não melhorou
+  retornar T</pre>
+      </section>
+
+      <section>
+        <h2>5 · Solução exata (Held–Karp, 1962)</h2>
+        <p>Programação dinâmica sobre subconjuntos. Seja \(g(S,j)\) o menor custo de
+        um caminho que parte do vértice 1, visita exatamente \(S\subseteq V\) e
+        termina em \(j\in S\):</p>
+        \[ g(S,j)=\min_{\substack{i\in S\\ i\neq j}}\;\big[\,g(S\setminus\{j\},i)+c_{ij}\,\big]. \]
+        <p>O ótimo é \(\min_{j}\,[\,g(V,j)+c_{j1}\,]\). Custo
+        \(O(2^{n}n^{2})\) em tempo e \(O(2^{n}n)\) em memória — viável até
+        \(n\approx 16\). Diferente da heurística, este método <b>prova</b> a
+        optimalidade global.</p>
+      </section>
+
+      <section>
+        <h2>6 · Metodologia</h2>
+        <p>Executa-se a heurística e mede-se o comprimento; em seguida resolve-se a
+        instância de forma exata. O <b>gap de optimalidade</b>
+        \(\;\delta=(L_{\text{heur}}-L^{*})/L^{*}\;\) quantifica a perda relativa do
+        método aproximado. É o critério padrão para decidir se uma heurística é
+        “boa o suficiente” para produção — rápida, e próxima do ideal.</p>
+      </section>
+
+      <section>
+        <h2>Registro de execução</h2>
+        <div id="log" class="log"></div>
+      </section>
+
+      <section class="refs">
+        <h2>Referências</h2>
+        <ol>
+          <li>Croes, G. A. (1958). <i>A method for solving traveling-salesman problems.</i> Operations Research, 6(6), 791–812.</li>
+          <li>Held, M. &amp; Karp, R. M. (1962). <i>A dynamic programming approach to sequencing problems.</i> J. SIAM, 10(1), 196–210.</li>
+          <li>Karp, R. M. (1972). <i>Reducibility among combinatorial problems.</i> Complexity of Computer Computations, 85–103.</li>
+          <li>Lin, S. &amp; Kernighan, B. W. (1973). <i>An effective heuristic algorithm for the TSP.</i> Operations Research, 21(2), 498–516.</li>
+          <li>Applegate, D., Bixby, R., Chvátal, V. &amp; Cook, W. (2006). <i>The Traveling Salesman Problem: A Computational Study.</i> Princeton Univ. Press.</li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
